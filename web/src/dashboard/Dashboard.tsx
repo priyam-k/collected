@@ -19,7 +19,7 @@ import { useSignOut } from '@/lib/useSignOut';
 import { cn } from '@/lib/utils';
 import { meetingExceptions, windowFromNow } from '@/widgets/shared';
 import { AddTray } from './AddTray';
-import { COLS, findFreeSlot, withConstraints } from './defaults';
+import { layoutsWithWidget } from './defaults';
 import { useEditMode } from './EditMode';
 import { Grid } from './Grid';
 import { UpdatePanel, buildLine, useUpdateState } from './UpdatePanel';
@@ -169,15 +169,7 @@ export function Dashboard() {
 
   const add = (w: { id: string; type: string; config: Record<string, unknown> }, preset: WidgetPreset) => {
     upsert.mutate({ id: w.id, type: w.type, config: w.config, hidden: false });
-    const next: Layouts = {};
-    for (const bp of ['lg', 'md', 'sm'] as const) {
-      const cols = COLS[bp];
-      const current = (layouts[bp] ?? []).filter((l) => l.i !== w.id);
-      const width = Math.min(preset.w, cols);
-      const { x, y } = findFreeSlot(current, width, preset.h, cols);
-      next[bp] = [...current, withConstraints({ i: w.id, x, y, w: width, h: preset.h }, w.type)];
-    }
-    saveNow(next);
+    saveNow(layoutsWithWidget(layouts, w.id, w.type, preset));
     setTrayOpen(false);
     toast.success('Widget added');
   };

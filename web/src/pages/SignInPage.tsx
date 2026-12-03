@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { AsciiOrb } from '@/components/AsciiOrb';
 import { Logo } from '@/components/Logo';
@@ -28,6 +29,28 @@ function GoogleG() {
   );
 }
 
+/** The operator's address as text with a Copy button: a mailto: link does nothing on a machine with no mail app set up. */
+function WaitlistAddress() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(OPERATOR_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard blocked: the address is on screen and selectable
+    }
+  };
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+      <span className="select-all font-mono text-[12.5px]">{OPERATOR_EMAIL}</span>
+      <button type="button" onClick={copy} aria-live="polite" className={cn(noticeLink, 'text-[12.5px]')}>
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </span>
+  );
+}
+
 const noticeLink = 'font-semibold underline decoration-[color-mix(in_srgb,var(--brand-ink)_40%,transparent)] underline-offset-[3px] hover:decoration-current';
 
 export function SignInPage() {
@@ -54,8 +77,9 @@ export function SignInPage() {
             or{' '}
             <a href={`mailto:${OPERATOR_EMAIL}?subject=collected%20waitlist`} className={noticeLink}>
               join the waitlist
-            </a>
-            .
+            </a>{' '}
+            by email:
+            <WaitlistAddress />
           </span>
         </p>
       )}

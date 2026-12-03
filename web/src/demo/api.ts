@@ -98,8 +98,58 @@ function setDone(it: EffectiveItem, done: boolean) {
   it.override = { itemId: it.id, hidden: false, done, snoozedUntil: null, note: null, updatedAt: new Date().toISOString() };
 }
 
+/**
+ * A small stand-in for Todoist's quick-add parser, enough for the demo's own hint to work: `@label`, `#project`,
+ * `today` / `tomorrow` / a weekday, and a time (`5pm`, `3:30 pm`, `15:00`). A `#name` that is one of the board's
+ * sections also counts as that label, since a visitor reads the section chips as the places a task can go.
+ */
+export function parseQuickAdd(text: string, sections: string[], now = new Date()): { title: string; labels: string[]; project: string | null; dueAt: string | null; allDay: boolean } {
+  let rest = ` ${text} `;
+  const labels: string[] = [];
+  let project: string | null = null;
+  rest = rest.replace(/\s@([\w-]+)/g, (_m, l: string) => (labels.push(l.toLowerCase()), ' '));
+  rest = rest.replace(/\s#([\w-]+)/g, (_m, name: string) => {
+    const section = sections.find((s) => s.toLowerCase() === name.toLowerCase());
+    if (section) labels.push(section);
+    else project = name;
+    return ' ';
+  });
+  let day: Date | null = null;
+  const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  rest = rest.replace(/\s(today|tonight|tomorrow|tmrw|(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?)(?=\s)/i, (_m, w: string) => {
+    const word = w.toLowerCase();
+    day = new Date(now);
+    if (word === 'tomorrow' || word === 'tmrw') day.setDate(day.getDate() + 1);
+    else if (word !== 'today' && word !== 'tonight') {
+      const target = DAYS.findIndex((d) => d.startsWith(word.slice(0, 3)));
+      day.setDate(day.getDate() + ((target - day.getDay() + 7) % 7 || 7));
+    }
+    return ' ';
+  });
+  let time: [number, number] | null = null;
+  rest = rest.replace(/\s(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)(?=\s)|\s(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)(?=\s)/i, (m, h: string, min: string, ap: string, h24: string, m24: string) => {
+    if (h24 !== undefined) time = [Number(h24), Number(m24)];
+    else {
+      const hour = Number(h);
+      if (hour < 1 || hour > 12) return m;
+      time = [(hour % 12) + (ap.toLowerCase() === 'pm' ? 12 : 0), Number(min ?? 0)];
+    }
+    return ' ';
+  });
+  let dueAt: string | null = null;
+  if (day || time) {
+    const d: Date = day ?? new Date(now);
+    const t: [number, number] = time ?? [23, 59];
+    d.setHours(t[0], t[1], 0, 0);
+    dueAt = d.toISOString();
+  }
+  const title = rest.replace(/\s+/g, ' ').trim();
+  return { title: title || text.trim(), labels: [...new Set(labels)], project, dueAt, allDay: !!dueAt && !time };
+}
+
 function addTask(source: 'todoist' | 'gtasks', text: string): EffectiveItem {
   const now = new Date().toISOString();
+  const parsed = parseQuickAdd(text, (state.settings['todo.sections'] as string[] | undefined) ?? []);
   const externalId = `demo-quick-${Date.now()}`;
   const it: EffectiveItem = {
     id: `${source}:${externalId}`,
@@ -107,18 +157,18 @@ function addTask(source: 'todoist' | 'gtasks', text: string): EffectiveItem {
     externalId,
     kind: 'task',
     courseId: null,
-    title: text.replace(/\s+(@\w+|#\w+)/g, '').trim() || text,
+    title: parsed.title,
     description: null,
     url: null,
     startsAt: null,
     endsAt: null,
-    dueAt: null,
-    allDay: false,
+    dueAt: parsed.dueAt,
+    allDay: parsed.allDay,
     status: 'open',
     points: null,
     score: null,
-    labels: [...text.matchAll(/@(\w+)/g)].map((m) => m[1]!),
-    raw: { projectName: text.match(/#(\w+)/)?.[1] ?? 'Inbox' },
+    labels: parsed.labels,
+    raw: { projectName: parsed.project ?? 'Inbox' },
     firstSeenAt: now,
     updatedAt: now,
     deletedAt: null,

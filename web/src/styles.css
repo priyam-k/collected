@@ -45,7 +45,8 @@
   --tick: #ddd7ca;
   --ink: #1f1c17;
   --ink-muted: #655f54;
-  --ink-faint: #746d60;
+  /* 5.0:1 on ground, 4.6:1 on well: tertiary text clears WCAG AA on every light background */
+  --ink-faint: #6c6559;
   --positive: #2e6f45;
   --critical: #b42a1f;
   --caution: #8a5a00;

@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ChevronDown, ChevronRight, ClipboardCheck, Download, ExternalLink, FileText, Link2, Settings, X } from 'lucide-react';
 import { meetingLabel, type Course, type CourseLink, type EffectiveItem, type Meeting } from '@collected/shared';
@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { GradeRing } from '@/widgets/classes/ClassesWidget';
 import { FileLink } from '@/widgets/FileLink';
 import { ItemPopover } from '@/widgets/ItemPopover';
-import { DueLabel, StatusBadge, manualRaw, meetingExceptions, nextMeeting } from '@/widgets/shared';
+import { DueLabel, StatusBadge, manualRaw, meetingExceptions, nextMeeting, useScrollEdges } from '@/widgets/shared';
 import { CourseDates } from './CourseDates';
 import { CourseFileSync } from './CourseFileSync';
 import { CourseGrades } from './CourseGrades';
@@ -202,6 +202,9 @@ export function CoursePane({ courseId, initialTab }: { courseId: string; initial
   const gradesQ = useCourseGrades(courseId);
   const [tab, setTab] = useState<Tab>((initialTab as Tab) ?? 'overview');
   const liquid = useLiquid();
+  const tabFade = useScrollEdges();
+  // One element, two observers: the sliding thumb and the edge fade. Stable, so React attaches each once.
+  const tabBar = useCallback((el: HTMLDivElement | null) => { liquid(el); return tabFade(el); }, [liquid, tabFade]);
   const { close: closePane } = usePane();
   // Settings opens straight into this course's editor; the pane closes so it is not left over the settings page.
   const editHref = `/settings/courses?edit=${encodeURIComponent(courseId)}`;
@@ -288,7 +291,7 @@ export function CoursePane({ courseId, initialTab }: { courseId: string; initial
             ))}
           </div>
         )}
-        <div className="seg mt-4 flex w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" ref={liquid}>
+        <div className="seg scroll-fade mt-4 flex w-full overflow-x-auto [--fade-size:28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" ref={tabBar}>
           {tabs.filter((t) => !t.hidden).map((t) => (
             <button key={t.key} className={cn('!flex-none !py-1.5 !text-[12.5px]', tab === t.key && 'seg-on')} aria-pressed={tab === t.key} onClick={() => setTab(t.key)}>
               {t.label}{t.count ? ` · ${t.count}` : ''}{t.key === 'grades' && g?.current != null ? ` · ${g.current.toFixed(0)}%` : ''}

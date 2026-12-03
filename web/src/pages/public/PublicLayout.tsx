@@ -100,10 +100,27 @@ export function PublicLayout({ children, wide, nav = 'pages' }: { children: Reac
               GitHub
             </a>
             <ThemeButton />
-            <Button asChild>
-              {/* Someone already signed in, reading the demo or the legal pages, gets their board instead. */}
-              <Link to={signedIn ? DASHBOARD : '/signin'}>{signedIn ? 'Open dashboard' : 'Sign in'}</Link>
-            </Button>
+            {/* Someone already signed in, reading the demo or the legal pages, gets their board instead. While hosting
+                is invite-only, a visitor's real next step is running it, so that is the filled button and sign-in
+                steps back to a plain link. */}
+            {signedIn ? (
+              <Button asChild>
+                <Link to={DASHBOARD}>Open dashboard</Link>
+              </Button>
+            ) : INVITE_ONLY_NOTICE ? (
+              <>
+                <Link to="/signin" className="glass-btn px-3.5 text-[14px] font-medium text-sub hover:text-ink">
+                  Sign in
+                </Link>
+                <Button asChild>
+                  <a href="/#self-host">Get started</a>
+                </Button>
+              </>
+            ) : (
+              <Button asChild>
+                <Link to="/signin">Sign in</Link>
+              </Button>
+            )}
           </nav>
         </div>
       </header>

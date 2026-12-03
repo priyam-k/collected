@@ -7,6 +7,15 @@ should pull it; `optional` means nice to have.
 
 ## Unreleased
 
+## 1.7.3 — 2026-12-03 · optional
+
+- To-do widget: adding a task says where it landed ("Added to Errands", with its date), and the hint in the box names a label that is one of your sections.
+- Live demo: edit mode has Add widget, so a widget taken off the board comes back without a reset; the add box understands dates, times, `@label` and `#Section`.
+- Course pane: a little wider so six tabs fit, and the tab bar fades at an edge it scrolls past.
+- Public pages: while hosting is invite-only the filled button in the bar is Get started, with Sign in beside it; the sign-in page shows the waitlist address with a Copy button.
+- Light theme: the faintest text is darker and now clears WCAG AA on every background.
+- Docs: the README says what each source needs to sign in; the self-host guide covers pinning an image version and MCP; `.env.example` no longer ships a dev `PUBLIC_URL` that a self-hoster could leave in by accident.
+
 ## 1.7.2 — 2026-11-18 · recommended
 
 - Todoist: a connection made with "Connect Todoist" no longer drops to "needs auth" an hour or so later. Todoist apps now issue access tokens that expire after an hour plus a refresh token; collected kept only the access token. It now stores the refresh token, renews the access token before it expires and once more if Todoist refuses it, and asks for a reconnect only when the refresh token itself is dead. Connect Todoist once more after updating so a refresh token is on file.

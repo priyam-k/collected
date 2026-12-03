@@ -123,6 +123,22 @@ pnpm -r typecheck && pnpm -r test
 
 The backend lives in `core/` (database, ingesters, syncs, scheduler); `server/` is the HTTP layer over it, and the CLI in `agent/` runs the same core in-process for local mode.
 
+## What each source needs
+
+Every source is optional and connects on its own; the board works with whichever ones you set up.
+
+| Source | How it signs in | Worth knowing |
+| --- | --- | --- |
+| Canvas | Your browser's session cookie (`collected connect canvas` reads it for you), or a personal access token | Many schools turn tokens off, so the cookie is the default. It lasts as long as your Canvas session; the board says when it needs a new one. |
+| Canvas calendar feed | The feed URL from Canvas → Calendar | Read-only, no login. Dates only: no grades, files or announcements. |
+| Gradescope | Email and password of a native Gradescope login | Not the school SSO button. If you only ever used SSO, set a password in Gradescope's account settings first. |
+| Google Calendar | "Secret address in iCal format" of a calendar, or Google sign-in (OAuth) | The iCal address needs no Google Cloud project and is read-only. OAuth reads every calendar you pick and can create events; a self-hosted server needs its own OAuth client, about ten minutes once. |
+| Google Tasks | Google sign-in (OAuth), its own consent | Same OAuth client as Calendar, asking only for the tasks scope. |
+| Todoist | API token pasted from Todoist's settings, or Connect Todoist (OAuth) | The token takes a minute. OAuth needs a free Todoist app registered once by whoever runs the server. |
+| Job feed | Nothing | Public listings, fetched hourly. |
+
+Credentials are encrypted at rest with a key kept beside the database (`SECRET_KEY`, or `data/.secret_key` created on first boot) and stay on the machine that runs collected: your laptop in local mode, your server when self-hosted. Each one is sent only to the service it belongs to.
+
 ## CLI and file sync
 
 ```sh

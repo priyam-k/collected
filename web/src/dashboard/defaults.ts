@@ -82,6 +82,19 @@ export function reconcileLayouts(stored: Layouts, instances: WidgetInstance[]): 
 }
 
 /** First free slot for a new item of size w×h in a given layout (scan rows top-down). */
+/** `layouts` with widget `id` placed at the first free slot of every breakpoint, at the preset's size. */
+export function layoutsWithWidget(layouts: Layouts, id: string, type: string, preset: { w: number; h: number }): Layouts {
+  const next: Layouts = {};
+  for (const bp of ['lg', 'md', 'sm'] as const) {
+    const cols = COLS[bp];
+    const current = (layouts[bp] ?? []).filter((l) => l.i !== id);
+    const width = Math.min(preset.w, cols);
+    const { x, y } = findFreeSlot(current, width, preset.h, cols);
+    next[bp] = [...current, withConstraints({ i: id, x, y, w: width, h: preset.h }, type)];
+  }
+  return next;
+}
+
 export function findFreeSlot(layout: LayoutItem[], w: number, h: number, cols: number): { x: number; y: number } {
   const maxY = Math.max(0, ...layout.map((l) => l.y + l.h));
   for (let y = 0; y <= maxY; y++) {

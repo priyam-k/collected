@@ -162,8 +162,22 @@ export function TodoWidget({ size }: WidgetProps) {
     e.preventDefault();
     if (!text.trim()) return;
     if (!app) return;
-    quickAdd.mutate({ app, text: text.trim() }, { onSuccess: () => setText(''), onError: (err) => toast.error(err.message) });
+    quickAdd.mutate(
+      { app, text: text.trim() },
+      {
+        onSuccess: (row) => {
+          setText('');
+          // A new task can land far down the list (no date sorts last), so say where it went.
+          const key = buildSections([row], order, cfg.commonLabel).find((s) => s.rows.length)?.label ?? 'Other';
+          toast.success(`Added to ${key}`, { description: row.dueAt ? `${row.title} · ${friendlyDate(row.dueAt, { withTime: true, allDay: row.allDay })}` : row.title });
+        },
+        onError: (err) => toast.error(err.message),
+      },
+    );
   };
+
+  // The hint names a label that is one of this board's sections, so the example files the task somewhere visible.
+  const hintLabel = order.find((l) => l.toLowerCase() !== cfg.commonLabel.toLowerCase()) ?? 'grocery';
 
   const list = (s: Section) =>
     s.rows.length ? (
@@ -273,8 +287,8 @@ export function TodoWidget({ size }: WidgetProps) {
       </div>
       {app && size.tier !== 'xs' && (
         <form onSubmit={submitQuickAdd} className="mx-3 mb-3 mt-1.5 flex h-[40px] shrink-0 items-center gap-2.5 rounded-full bg-well pl-4 pr-1 transition-shadow focus-within:shadow-[var(--focus-ring)]">
-          <input className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ter" placeholder={app === 'gtasks' ? 'Add a task to Google Tasks…' : 'Add a task… tomorrow 5pm @grocery #Home'} value={text} onChange={(e) => setText(e.target.value)} />
-          <button type="submit" disabled={!text.trim() || quickAdd.isPending} aria-label="Add task" title={app === 'gtasks' ? 'Add to your default Google Tasks list' : 'Add to Todoist using its natural-language parser (dates, @labels, #project)'} className="grid size-8 place-items-center rounded-full bg-brand text-on-brand transition-[opacity,transform] active:scale-95 disabled:opacity-35">
+          <input className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ter" placeholder={app === 'gtasks' ? 'Add a task to Google Tasks…' : `Add a task… tomorrow 5pm @${hintLabel}`} value={text} onChange={(e) => setText(e.target.value)} />
+          <button type="submit" disabled={!text.trim() || quickAdd.isPending} aria-label="Add task" title={app === 'gtasks' ? 'Add to your default Google Tasks list' : 'Add to Todoist using its natural-language parser: dates, @label (a label that is a section here files it there), #project'} className="grid size-8 place-items-center rounded-full bg-brand text-on-brand transition-[opacity,transform] active:scale-95 disabled:opacity-35">
             <Plus className="size-4" />
           </button>
         </form>

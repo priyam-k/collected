@@ -51,7 +51,7 @@ export function PaneProvider({ children, container }: { children: ReactNode; con
           its backdrop dims only the container, and a click on it closes the pane. */}
       {container && visible && createPortal(<div aria-hidden className="absolute inset-0 z-[49] bg-[rgba(24,20,14,.28)] backdrop-blur-[4px] duration-200 animate-in fade-in-0 dark:bg-[rgba(0,0,0,.45)]" onClick={close} />, container)}
       <Sheet open={visible} onOpenChange={(o) => !o && close()} modal={!container}>
-        <SheetContent container={container} side="right" showCloseButton={false} className="inset-y-3 right-3 h-auto w-[min(580px,calc(100%-1.5rem))] max-w-none gap-0 overflow-hidden rounded-[24px] border-0 bg-card p-0 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8),0_1px_0_rgba(255,255,255,.06)_inset] sm:max-w-none" onOpenAutoFocus={(e) => {
+        <SheetContent container={container} side="right" showCloseButton={false} className="inset-y-3 right-3 h-auto w-[min(620px,calc(100%-1.5rem))] max-w-none gap-0 overflow-hidden rounded-[24px] border-0 bg-card p-0 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8),0_1px_0_rgba(255,255,255,.06)_inset] sm:max-w-none" onOpenAutoFocus={(e) => {
           // Focus the sheet itself rather than its first control (no stray focus ring on the edit button), so keyboard
           // and screen-reader users land inside the pane instead of on the board behind it.
           e.preventDefault();

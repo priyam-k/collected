@@ -161,7 +161,8 @@ function Agents() {
           <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-sub">
             The <code className="rounded-md bg-well px-1.5 py-0.5 font-mono text-[14px] text-ink">collected</code> CLI puts every view on the dashboard behind a command: your agenda, what is due, grades,
             announcements, the job tracker. Add <code className="rounded-md bg-well px-1.5 py-0.5 font-mono text-[14px] text-ink">--json</code> and any agent that can run a shell command can plan your week
-            with you.
+            with you. Prefer tools to a shell? <code className="rounded-md bg-well px-1.5 py-0.5 font-mono text-[14px] text-ink">collected mcp</code> serves the same commands as an MCP server, and a
+            hosted board is a remote MCP endpoint the Claude apps connect to by URL.
           </p>
           <ul className="mt-7 flex flex-wrap gap-2" aria-label="Works with">
             {harnesses.map((h) => (
@@ -173,7 +174,7 @@ function Agents() {
             {/* The catch-all: an outline chip, so it reads as "or anything else", not a fifth product. */}
             <li className={cn(chip, 'border border-dashed border-line-strong text-sub')}>
               <SquareTerminal className="size-3.5" strokeWidth={1.8} />
-              or anything with a shell
+              or anything with a shell or MCP
             </li>
           </ul>
         </Reveal>

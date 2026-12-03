@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
-import { RefreshCw, RotateCcw } from 'lucide-react';
+import { Plus, RefreshCw, RotateCcw } from 'lucide-react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Layouts } from '@collected/shared';
+import type { WidgetPreset } from '@/widgets/types';
+import { AddTray } from '@/dashboard/AddTray';
+import { layoutsWithWidget } from '@/dashboard/defaults';
 import { Grid } from '@/dashboard/Grid';
 import { useDashboardLayout } from '@/dashboard/useLayout';
 import { setApiOverride } from '@/lib/api';
@@ -62,19 +65,28 @@ function useDemoSummary(): string {
   return `${classes} ${classes === 1 ? 'class' : 'classes'} today · ${overdue} overdue · synced 2 min ago`;
 }
 
-function Board({ editMode, setEditMode, scale }: { editMode: boolean; setEditMode(v: boolean): void; scale: number }) {
+function Board({ editMode, setEditMode, scale, trayHost }: { editMode: boolean; setEditMode(v: boolean): void; scale: number; trayHost?: HTMLElement | null }) {
   const { instances, layouts, ready, scheduleSave, saveNow, flush } = useDashboardLayout();
   const sources = useSources();
   const upsert = useUpsertWidget();
   const qc = useQueryClient();
   const summary = useDemoSummary();
   const [spin, setSpin] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const courses = useCourses();
 
   const hide = (id: string) => {
     upsert.mutate({ id, hidden: true });
     const next: Layouts = {};
     for (const bp of ['lg', 'md', 'sm'] as const) next[bp] = (layouts[bp] ?? []).filter((l) => l.i !== id);
     saveNow(next);
+  };
+  // Same as the real board's: a widget taken off with × comes back from the tray, at the size picked there.
+  const add = (w: { id: string; type: string; config: Record<string, unknown> }, preset: WidgetPreset) => {
+    upsert.mutate({ id: w.id, type: w.type, config: w.config, hidden: false });
+    saveNow(layoutsWithWidget(layouts, w.id, w.type, preset));
+    setTrayOpen(false);
+    toast.success('Widget added');
   };
   const reset = async () => {
     resetDemo();
@@ -98,6 +110,9 @@ function Board({ editMode, setEditMode, scale }: { editMode: boolean; setEditMod
         <div className="glass flex items-center p-1">
           {editMode ? (
             <>
+              <button className="glass-btn px-3.5 text-[14px] font-[560]" onClick={() => setTrayOpen(true)}>
+                <Plus className="size-4" /> Add widget
+              </button>
               <button className="glass-btn px-3.5 text-[14px] font-[560]" onClick={reset}>
                 <RotateCcw className="size-4" strokeWidth={1.8} /> Reset
               </button>
@@ -133,6 +148,7 @@ function Board({ editMode, setEditMode, scale }: { editMode: boolean; setEditMod
           ))}
         </div>
       )}
+      <AddTray open={trayOpen} onOpenChange={setTrayOpen} instances={instances} courses={courses.data ?? []} onAdd={add} container={trayHost} />
     </div>
   );
 }
@@ -183,7 +199,7 @@ export function DemoBoard({ height, className, onEditModeChange }: { height: num
           className="origin-top-left overflow-y-auto overflow-x-hidden [scrollbar-width:thin]"
           style={{ width: DEMO_WIDTH, transform: scale === 1 ? undefined : `scale(${scale})`, height: height / scale }}
         >
-          <Board editMode={editMode} setEditMode={setEditMode} scale={scale} />
+          <Board editMode={editMode} setEditMode={setEditMode} scale={scale} trayHost={paneHost} />
         </div>
       </div>
     </DemoProviders>

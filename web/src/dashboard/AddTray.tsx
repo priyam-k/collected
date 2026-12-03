@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { Course, WidgetInstance } from '@collected/shared';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 import { WIDGETS } from '@/widgets/registry';
 import type { WidgetPreset } from '@/widgets/types';
 
@@ -13,10 +14,12 @@ interface Props {
   instances: WidgetInstance[];
   courses: Course[];
   onAdd(instance: { id: string; type: string; config: Record<string, unknown> }, preset: WidgetPreset): void;
+  /** Where the sheet mounts; the demo keeps it inside its own window. */
+  container?: HTMLElement | null;
 }
 
 /** Bottom sheet in edit mode: hidden instances to bring back, plus addable widget types with size presets. */
-export function AddTray({ open, onOpenChange, instances, courses, onAdd }: Props) {
+export function AddTray({ open, onOpenChange, instances, courses, onAdd, container }: Props) {
   const entries = useMemo(() => {
     const out: { id: string; type: string; config: Record<string, unknown>; label: string; description: string; presets: WidgetPreset[]; hidden: boolean; icon: LucideIcon }[] = [];
     for (const def of WIDGETS) {
@@ -37,8 +40,8 @@ export function AddTray({ open, onOpenChange, instances, courses, onAdd }: Props
   }, [instances, courses]);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-h-[72vh] max-w-[1200px] overflow-auto">
+    <Sheet open={open} onOpenChange={onOpenChange} modal={!container}>
+      <SheetContent container={container} side="bottom" className={cn('mx-auto max-w-[1200px] overflow-auto', container ? 'max-h-[80%]' : 'max-h-[72vh]')}>
         <SheetHeader className="px-6 pt-6">
           <p className="label">Edit layout</p>
           <SheetTitle>Add a widget</SheetTitle>

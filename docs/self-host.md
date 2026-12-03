@@ -58,6 +58,8 @@ GIT_SHA=$(git rev-parse --short HEAD) BUILT_AT=$(date -u +%FT%TZ) \
   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
+**Pinning a version.** `:latest` follows `main`. For upgrades on your schedule, change `image:` in `docker-compose.yml` to a version tag, `ghcr.io/priyam-k/collected:1.7.2` (the numbers in `CHANGELOG.md`, no `v`), and edit it when you want to move. A version tag is rebuilt by any later commit that keeps the same version number; `ghcr.io/priyam-k/collected:sha-<short commit>` names one exact build and never changes. Settings → About shows the version and commit that is running.
+
 If you run your own fork and publish your own image, change `image:` in `docker-compose.yml` to `ghcr.io/<you>/collected:latest` and set `UPSTREAM_REPO=<you>/collected` in `.env`. GHCR packages start out private: after the first workflow run, open your GitHub profile → Packages → `collected` → Package settings → Change visibility → Public, or `docker compose pull` will be refused with "denied".
 
 The container listens on `127.0.0.1:3000` **only** (see `ports:` in `docker-compose.yml`). Nothing on the network can reach it until you put TLS in front, which is the next step.
@@ -184,6 +186,8 @@ collected help                       # every command
 ```
 
 `collected connect canvas` posts your browser's Canvas session cookie to the server, or `collected connect canvas --token` stores a Canvas access token if your school allows them (step 7). `collected files link <course-id> ~/school/<course>` and `collected sync` set up the file sync; `collected daemon install` keeps it running every 30 minutes (a LaunchAgent on macOS, a systemd user timer on Linux; `install-launchd` still works and means the same). The config file holds the server URL and the token; the server never learns a filesystem path, and the agent never overwrites or removes a file whose bytes changed since it placed it.
+
+**For AI agents (MCP).** Once `collected login` works, `collected mcp` serves every command as an MCP tool on stdio against your server; for Claude Code that is `claude mcp add collected -- collected mcp`. The server is also a remote MCP endpoint: in the Claude apps, Settings → Connectors → Add custom connector with `https://collected.yourdomain.com/mcp`, then sign in and pick what the connector may read or change. An agent on another machine should get a token of its own from Settings → Account, scoped to the areas it needs, rather than yours; [`agent/README.md`](../agent/README.md#agents-a-token-of-their-own-or-mcp) has the recipe.
 
 If you are deploying from a checkout rather than npm, `pnpm --filter collected-cli build` produces `agent/dist/cli.js`; alias `collected` to `node <checkout>/agent/dist/cli.js`.
 
