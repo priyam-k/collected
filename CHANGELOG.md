@@ -7,6 +7,10 @@ should pull it; `optional` means nice to have.
 
 ## Unreleased
 
+## 1.7.4 — 2026-12-03 · recommended
+
+- Security: dependency updates for newly published advisories in Hono (middleware could be skipped for some route sets), its Node server, `ws` and `cross-spawn`. No change in behaviour.
+
 ## 1.7.3 — 2026-12-03 · optional
 
 - To-do widget: adding a task says where it landed ("Added to Errands", with its date), and the hint in the box names a label that is one of your sections.
