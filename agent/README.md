@@ -67,7 +67,7 @@ collected courses                                 # proves the connection
 |---|---|---|---|
 | macOS | yes (`~/Library/Application Support/<Firefox, zen, LibreWolf, Floorp, Waterfox>/Profiles`) | yes: the Keychain asks once for the "Safe Storage" password; click Allow | yes |
 | Windows | yes (`%APPDATA%\<Mozilla\Firefox, zen, librewolf, Floorp, Waterfox>\Profiles`) | usually no: since Chrome 127 and the matching Edge, cookies are app-bound, which only the browser itself can decrypt. The command says so; paste the cookie in Settings → Sources, or use `--token` if your school allows tokens | no |
-| Linux | yes (`~/.mozilla/firefox` with the snap and flatpak sandboxes, `~/.zen` and its flatpak, `~/.librewolf`, `~/.floorp`, `~/.waterfox`) | only with the basic password store (`--password-store=basic`, or no desktop keyring); with GNOME Keyring or KWallet the key is read through `secret-tool` when that works, otherwise the command says the store is locked | no |
+| Linux | yes (`~/.mozilla/firefox` or `~/.config/mozilla/firefox`, with the snap and flatpak sandboxes; `~/.zen` or `~/.config/zen`, and its flatpak; `~/.librewolf`, `~/.floorp`, `~/.waterfox`) | only with the basic password store (`--password-store=basic`, or no desktop keyring); with GNOME Keyring or KWallet the key is read through `secret-tool` when that works, otherwise the command says the store is locked | no |
 
 Pasting always works: DevTools → Application → Cookies → your Canvas domain, copy the value of `canvas_session` (older instances: `_normandy_session`) into the Canvas card, which has a field for just the value and a list for the cookie name. The Canvas address field accepts a bare host or any page address from that Canvas.
 

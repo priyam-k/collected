@@ -177,6 +177,20 @@ describe('scanBrowser firefox', () => {
     ]);
   });
 
+  it('is read on Linux from the XDG config home, where a new Firefox 147 or Zen 1.18.6b install keeps its profiles', () => {
+    writeFirefoxStoreAt(path.join(home, '.config', 'mozilla', 'firefox', 'abcd.default-release'), [{ host: HOST, name: 'canvas_session', value: 'XDGFF' }]);
+    writeFirefoxStoreAt(path.join(home, '.config', 'zen', 'ab12.Default (release)'), [{ host: HOST, name: 'canvas_session', value: 'XDGZEN' }]);
+    const ff = scanBrowser('firefox', HOST, ['canvas_session'], { home, platform: 'linux', env: {} });
+    expect(ff.profiles.map((p) => [p.profile, p.cookies[0]!.value])).toEqual([['abcd.default-release', 'XDGFF']]);
+    const zen = scanBrowser('zen', HOST, ['canvas_session'], { home, platform: 'linux', env: {} });
+    expect(zen.installed).toBe(true);
+    expect(zen.profiles.map((p) => [p.profile, p.cookies[0]!.value])).toEqual([['ab12.Default (release)', 'XDGZEN']]);
+    // XDG_CONFIG_HOME pointing elsewhere is followed.
+    const cfg = path.join(home, 'cfg');
+    writeFirefoxStoreAt(path.join(cfg, 'zen', 'cd34.Default (release)'), [{ host: HOST, name: 'canvas_session', value: 'MOVED' }]);
+    expect(scanBrowser('zen', HOST, ['canvas_session'], { home, platform: 'linux', env: { XDG_CONFIG_HOME: cfg } }).profiles[0]!.cookies[0]!.value).toBe('MOVED');
+  });
+
   it('puts the profile profiles.ini marks as default first', () => {
     const root = path.join(home, '.mozilla', 'firefox');
     writeFirefoxStoreAt(path.join(root, 'aaaa.default-release'), [{ host: HOST, name: 'canvas_session', value: 'STALE' }]);
@@ -364,11 +378,16 @@ describe('Firefox forks (zen, librewolf, floorp, waterfox)', () => {
     const win = { home: '/h', platform: 'win32' as const, env: { APPDATA: 'C:/Users/me/AppData/Roaming' } };
     expect(firefoxRoots({ home: '/h', platform: 'darwin' }, 'zen')).toEqual([{ ini: '/h/Library/Application Support/zen/profiles.ini', profilesDir: '/h/Library/Application Support/zen/Profiles' }]);
     expect(firefoxRoots(win, 'zen')).toEqual([{ ini: 'C:/Users/me/AppData/Roaming/zen/profiles.ini', profilesDir: 'C:/Users/me/AppData/Roaming/zen/Profiles' }]);
-    expect(firefoxRoots({ home: '/h', platform: 'linux' }, 'zen')).toEqual([
+    expect(firefoxRoots({ home: '/h', platform: 'linux', env: {} }, 'zen')).toEqual([
       { ini: '/h/.zen/profiles.ini', profilesDir: '/h/.zen' },
       { ini: '/h/.var/app/app.zen_browser.zen/.zen/profiles.ini', profilesDir: '/h/.var/app/app.zen_browser.zen/.zen' },
+      { ini: '/h/.var/app/app.zen_browser.zen/zen/profiles.ini', profilesDir: '/h/.var/app/app.zen_browser.zen/zen' },
+      { ini: '/h/.config/zen/profiles.ini', profilesDir: '/h/.config/zen' },
     ]);
-    expect(firefoxRoots({ home: '/h', platform: 'linux' }, 'firefox').map((r) => r.profilesDir)).toEqual(['/h/.mozilla/firefox', '/h/snap/firefox/common/.mozilla/firefox', '/h/.var/app/org.mozilla.firefox/.mozilla/firefox']);
+    expect(firefoxRoots({ home: '/h', platform: 'linux', env: {} }, 'firefox').map((r) => r.profilesDir)).toEqual(['/h/.mozilla/firefox', '/h/snap/firefox/common/.mozilla/firefox', '/h/.var/app/org.mozilla.firefox/.mozilla/firefox', '/h/.config/mozilla/firefox']);
+    // A relocated config home moves the XDG roots and nothing else.
+    expect(firefoxRoots({ home: '/h', platform: 'linux', env: { XDG_CONFIG_HOME: '/cfg' } }, 'zen').map((r) => r.profilesDir).at(-1)).toBe('/cfg/zen');
+    expect(firefoxRoots({ home: '/h', platform: 'linux', env: { XDG_CONFIG_HOME: '/cfg' } }, 'firefox').map((r) => r.profilesDir).at(-1)).toBe('/cfg/mozilla/firefox');
     expect(firefoxRoots({ home: '/h', platform: 'darwin' }, 'librewolf')[0]!.profilesDir).toBe('/h/Library/Application Support/LibreWolf/Profiles');
     expect(firefoxRoots(win, 'librewolf')[0]!.profilesDir).toBe('C:/Users/me/AppData/Roaming/librewolf/Profiles');
     expect(firefoxRoots({ home: '/h', platform: 'linux' }, 'librewolf')[0]!.profilesDir).toBe('/h/.librewolf');

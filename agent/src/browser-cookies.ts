@@ -104,7 +104,7 @@ export interface ScanOptions {
   home?: string;
   /** `process.platform` by default; decides where the stores live and how Chromium encrypts. */
   platform?: NodeJS.Platform;
-  /** `APPDATA` / `LOCALAPPDATA` on Windows; `process.env` by default. */
+  /** `APPDATA` / `LOCALAPPDATA` on Windows, `XDG_CONFIG_HOME` on Linux; `process.env` by default. */
   env?: Record<string, string | undefined>;
   keychainPassword?: KeychainReader;
   dpapiUnprotect?: DpapiUnprotect;
@@ -135,6 +135,11 @@ interface FirefoxDef {
   win32: string[];
   /** Roots under the home directory, as path segments (the native one first, then sandboxed installs). */
   linux: string[][];
+  /**
+   * Roots under `$XDG_CONFIG_HOME` (~/.config), as path segments. Firefox 147 and Zen 1.18.6b put a new install's
+   * profiles there; a machine that already had the dotfolder keeps using it, so both are scanned.
+   */
+  linuxConfig?: string[][];
 }
 
 const BROWSERS: Record<BrowserId, ChromiumDef | FirefoxDef> = {
@@ -149,8 +154,9 @@ const BROWSERS: Record<BrowserId, ChromiumDef | FirefoxDef> = {
     darwin: 'Firefox',
     win32: ['Mozilla', 'Firefox'],
     linux: [['.mozilla', 'firefox'], ['snap', 'firefox', 'common', '.mozilla', 'firefox'], ['.var', 'app', 'org.mozilla.firefox', '.mozilla', 'firefox']],
+    linuxConfig: [['mozilla', 'firefox']],
   },
-  zen: { kind: 'firefox', darwin: 'zen', win32: ['zen'], linux: [['.zen'], ['.var', 'app', 'app.zen_browser.zen', '.zen']] },
+  zen: { kind: 'firefox', darwin: 'zen', win32: ['zen'], linux: [['.zen'], ['.var', 'app', 'app.zen_browser.zen', '.zen'], ['.var', 'app', 'app.zen_browser.zen', 'zen']], linuxConfig: [['zen']] },
   librewolf: { kind: 'firefox', darwin: 'LibreWolf', win32: ['librewolf'], linux: [['.librewolf']] },
   floorp: { kind: 'firefox', darwin: 'Floorp', win32: ['Floorp'], linux: [['.floorp']] },
   waterfox: { kind: 'firefox', darwin: 'Waterfox', win32: ['Waterfox'], linux: [['.waterfox']] },
@@ -201,10 +207,9 @@ export function firefoxRoots(opts: ScanOptions = {}, browser: BrowserId = 'firef
     const root = path.join(windowsRoots(home, opts.env ?? process.env).roaming, ...def.win32);
     return [{ ini: path.join(root, 'profiles.ini'), profilesDir: path.join(root, 'Profiles') }];
   }
-  return def.linux.map((segments) => {
-    const root = path.join(home, ...segments);
-    return { ini: path.join(root, 'profiles.ini'), profilesDir: root };
-  });
+  const configHome = (opts.env ?? process.env).XDG_CONFIG_HOME || path.join(home, '.config');
+  const roots = [...def.linux.map((segments) => path.join(home, ...segments)), ...(def.linuxConfig ?? []).map((segments) => path.join(configHome, ...segments))];
+  return roots.map((root) => ({ ini: path.join(root, 'profiles.ini'), profilesDir: root }));
 }
 
 /** Convert a Chromium `expires_utc` (microseconds since 1601) to whether the cookie is still valid at `nowMs`. */

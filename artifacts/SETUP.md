@@ -20,7 +20,7 @@ pnpm 12 blocks install scripts by default; `pnpm-workspace.yaml` allow-lists `es
 
 - **Todoist**: rename the "Homework" project to **School** (project ids survive renames, so timing doesn't matter). Grab the API token: Todoist → Settings → Integrations → Developer → API token. Keep it for Phase 1.
 - **Gradescope**: confirm you can log in at `https://www.gradescope.com/login` with email + password (not the school SSO button). If not, set one via account settings or the forgot-password flow.
-- **Browser**: keep Canvas logged in in Chrome (or Brave/Edge/Arc/Chromium/Firefox); `collected connect canvas` reads that cookie.
+- **Browser**: keep Canvas logged in in Chrome (or Brave/Edge/Arc/Chromium/Firefox/Zen); `collected connect canvas` reads that cookie.
 
 ## Phase 1 — during development, as each ingester lands
 

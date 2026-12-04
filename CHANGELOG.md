@@ -7,6 +7,10 @@ should pull it; `optional` means nice to have.
 
 ## Unreleased
 
+## 1.7.5 — 2026-12-04 · optional
+
+- CLI: `connect canvas` finds Zen and Firefox cookies on Linux when the profile lives under `~/.config` (new installs since Zen 1.18.6b and Firefox 147), and in Zen's flatpak.
+
 ## 1.7.4 — 2026-12-03 · recommended
 
 - Security: dependency updates for newly published advisories in Hono (middleware could be skipped for some route sets), its Node server, `ws` and `cross-spawn`. No change in behaviour.
